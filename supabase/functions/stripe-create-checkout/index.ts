@@ -124,10 +124,19 @@ serve(async (req) => {
     const postagePence = listing.free_postage ? 0 : (listing.postage_price ?? 0);
     const fees = calcFees(listing.price, postagePence, listing.is_vip_verified);
 
-    const isTestMode = !seller.stripe_account_id || seller.stripe_account_id === "acct_test_placeholder";
+    // Test mode is determined solely by the key prefix, not the account id.
+    // This lets test-key sessions use placeholder accounts while live-key sessions are fully validated.
+    const isTestMode = STRIPE_SECRET_KEY.startsWith("sk_test_");
 
-    // Live Stripe account check — bail before creating an order if seller can't receive funds
+    // With a live key, reject immediately if the seller has no usable connected account.
     if (!isTestMode) {
+      if (!seller.stripe_account_id || seller.stripe_account_id === "acct_test_placeholder") {
+        return new Response(
+          JSON.stringify({ error: "This seller is still setting up payments. Please check back soon." }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      // Verify the account can actually charge and pay out.
       const account = await stripeGet(`/accounts/${seller.stripe_account_id}`) as {
         charges_enabled?: boolean;
         payouts_enabled?: boolean;
@@ -147,11 +156,11 @@ serve(async (req) => {
         buyer_id,
         seller_id: listing.seller_id,
         amount: fees.totalChargePence,
-        item_price_amount: fees.itemPricePence,
-        buyer_protection_amount: fees.buyerProtectionFeePence,
-        postage_amount: fees.postagePence,
+        buyer_protection_fee_pence: fees.buyerProtectionFeePence,
+        postage_cost_pence: fees.postagePence,
         platform_fee_amount: fees.platformFeePence,
         seller_payout_amount: fees.sellerPayoutPence,
+        seller_payout_pence: fees.sellerPayoutPence,
         status: "pending",
       })
       .select("id")

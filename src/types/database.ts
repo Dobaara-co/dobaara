@@ -302,13 +302,15 @@ export interface Database {
           buyer_id: string
           seller_id: string
           amount: number
-          item_price_amount: number | null
-          buyer_protection_amount: number | null
-          postage_amount: number | null
+          buyer_protection_fee_pence: number | null
+          postage_cost_pence: number | null
           platform_fee_amount: number | null
           seller_payout_amount: number | null
+          seller_payout_pence: number | null
           status: string
           stripe_payment_intent_id: string | null
+          stripe_charge_id: string | null
+          stripe_transfer_id: string | null
           shipping_address: Json | null
           created_at: string
           updated_at: string
@@ -319,11 +321,11 @@ export interface Database {
           buyer_id: string
           seller_id: string
           amount: number
-          item_price_amount?: number | null
-          buyer_protection_amount?: number | null
-          postage_amount?: number | null
+          buyer_protection_fee_pence?: number | null
+          postage_cost_pence?: number | null
           platform_fee_amount?: number | null
           seller_payout_amount?: number | null
+          seller_payout_pence?: number | null
           status?: string
           stripe_payment_intent_id?: string | null
           shipping_address?: Json | null
@@ -332,12 +334,14 @@ export interface Database {
         }
         Update: {
           status?: string
-          item_price_amount?: number | null
-          buyer_protection_amount?: number | null
-          postage_amount?: number | null
+          buyer_protection_fee_pence?: number | null
+          postage_cost_pence?: number | null
           platform_fee_amount?: number | null
           seller_payout_amount?: number | null
+          seller_payout_pence?: number | null
           stripe_payment_intent_id?: string | null
+          stripe_charge_id?: string | null
+          stripe_transfer_id?: string | null
           shipping_address?: Json | null
           updated_at?: string
         }
