@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { Ruler, ChevronDown, ChevronUp } from "lucide-react";
+import { Ruler, ChevronDown, ChevronUp, Download } from "lucide-react";
+
+// ── assets ────────────────────────────────────────────────────────────────────
+
+const TAPE_PDF = "/size-guide/Dobaara-Tape-Measure-A4.pdf";
+
+const tapeSteps = [
+  "Print page 1 at 100% and check it with a bank card. Its long edge should end at the marker.",
+  "Cut off the START tab, then cut along the five solid lines. Each cut stops before the end.",
+  "Fold the next strip over the last one, like closing a book.",
+  "Fold it back along the dashed line so the numbers face you again.",
+  "Repeat at all five turns to reach 150 cm.",
+];
 
 // ── data ──────────────────────────────────────────────────────────────────────
 
@@ -67,21 +79,6 @@ const garmentGuides = [
       { step: "Flare", how: "Lay flat and measure across the bottom of the skirt portion, then double." },
       { step: "Shoulder / sleeve", how: "Same as lehenga blouse." },
       { step: "Margin", how: "Turn inside out, folded seam width × 2 at the widest point." },
-    ],
-  },
-  {
-    title: "Sherwani",
-    colour: "border-[hsl(var(--stone-warm))]/30",
-    sherwani: [
-      { step: "Chest", how: "Lay flat, measure across the chest at the widest point, then double." },
-      { step: "Full length", how: "Measure from collar/shoulder base down to the hemline." },
-      { step: "Shoulder", how: "Seam to seam across the top, garment lying flat." },
-      { step: "Sleeve length", how: "Shoulder seam to cuff edge." },
-      { step: "Margin", how: "Turn inside out, folded seam width × 2." },
-    ],
-    trousers: [
-      { step: "Waist", how: "Measure all the way around the inside of the waistband." },
-      { step: "Length", how: "Top of waistband to hem." },
     ],
   },
 ];
@@ -152,13 +149,97 @@ function StepList({ steps }: { steps: { step: string; how: string }[] }) {
   );
 }
 
-function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function AudienceLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-block rounded-md border-l-4 border-gold bg-primary px-4 py-2 font-mono text-xs uppercase tracking-[0.18em] text-primary-foreground">
+      {children}
+    </p>
+  );
+}
+
+function Drawing({ file, alt, width, height, className = "" }: { file: string; alt: string; width: number; height: number; className?: string }) {
+  return (
+    <img
+      src={`/size-guide/${file}`}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      className={`h-auto w-full rounded-xl border border-gold/20 ${className}`}
+    />
+  );
+}
+
+function MeasureBlock({ label, drawing, children }: { label?: string; drawing: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="grid items-start gap-5 md:grid-cols-[2fr_3fr]">
+      {drawing}
+      <div>
+        {label && (
+          <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">{label}</p>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function TapeMeasureCard() {
+  return (
+    <div className="mb-6 grid items-center gap-6 rounded-2xl border border-gold/20 bg-card p-6 md:grid-cols-[1fr_auto] md:gap-8 md:p-8">
+      <div>
+        <h3 className="font-display text-xl font-semibold text-primary md:text-2xl">No tape measure? Print one.</h3>
+        <p className="mt-3 text-base leading-relaxed text-foreground/85">
+          One sheet of A4 folds into a 150 cm tape. All you need is scissors. It even doubles flat measurements for you.
+        </p>
+        <a
+          href={TAPE_PDF}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          <Download className="h-4 w-4 shrink-0" aria-hidden="true" /> Download the free tape measure
+        </a>
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+          Print page 1 on A4 at Actual size or 100%. Do not choose Fit to page.
+        </p>
+        <details className="mt-5 text-sm text-foreground/85">
+          <summary className="cursor-pointer font-semibold text-primary">Read the steps</summary>
+          <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed">
+            {tapeSteps.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+        </details>
+      </div>
+      <figure className="mx-auto w-full max-w-[260px]">
+        <video
+          controls
+          playsInline
+          muted
+          preload="none"
+          width={720}
+          height={1280}
+          poster="/size-guide/tape-measure-video-poster.jpg"
+          aria-label="How to print, cut and fold the Dobaara tape measure"
+          className="aspect-[9/16] h-auto w-full rounded-xl border border-gold/20 bg-secondary"
+        >
+          <source src="/size-guide/tape-measure-how-to.mp4" type="video/mp4" />
+        </video>
+        <figcaption className="mt-2 text-center text-xs text-muted-foreground">Watch how to make it (41 seconds)</figcaption>
+      </figure>
+    </div>
+  );
+}
+
+function Accordion({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="rounded-2xl border border-gold/20 bg-card overflow-hidden">
       <button
         type="button"
         className="flex w-full items-center justify-between px-5 py-4 text-left"
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
         <span className="font-display text-lg font-semibold text-primary">{title}</span>
@@ -168,7 +249,7 @@ function Accordion({ title, children }: { title: string; children: React.ReactNo
           <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
         )}
       </button>
-      {open && <div className="px-5 pb-5 pt-1 space-y-5">{children}</div>}
+      {open && <div className="px-5 pb-5 pt-1 space-y-8">{children}</div>}
     </div>
   );
 }
@@ -229,37 +310,16 @@ const SizeGuide = () => {
                 Without margin, the only option is to take in — you cannot add fabric that was never there.
               </p>
             </div>
-            {/* margin SVG illustration */}
+            {/* margin illustration */}
             <div className="rounded-2xl border border-gold/20 bg-card p-5 flex flex-col items-center gap-3">
               <p className="text-xs font-mono uppercase tracking-wider text-gold">How to find margin</p>
-              <svg
-                viewBox="0 0 160 100"
-                className="w-full max-w-[220px]"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                {/* fabric body */}
-                <rect x="20" y="20" width="120" height="60" rx="4" className="stroke-border fill-secondary/60" strokeWidth="1.5" />
-                {/* seam fold on left */}
-                <line x1="38" y1="20" x2="38" y2="80" stroke="hsl(var(--gold))" strokeWidth="2" strokeDasharray="4 2" />
-                {/* seam fold on right */}
-                <line x1="122" y1="20" x2="122" y2="80" stroke="hsl(var(--gold))" strokeWidth="2" strokeDasharray="4 2" />
-                {/* arrows for left margin */}
-                <line x1="20" y1="50" x2="38" y2="50" stroke="hsl(var(--gold))" strokeWidth="1.5" />
-                <polygon points="20,47 20,53 14,50" fill="hsl(var(--gold))" stroke="none" />
-                <polygon points="38,47 38,53 44,50" fill="hsl(var(--gold))" stroke="none" />
-                <text x="25" y="46" fontSize="7" fill="hsl(var(--gold))" stroke="none" fontFamily="monospace">Margin</text>
-                {/* stitch dots along seam */}
-                {[28,36,44,52,60,68,76].map((y) => (
-                  <circle key={y} cx="38" cy={y} r="1.2" fill="hsl(var(--gold))" stroke="none" />
-                ))}
-                {[28,36,44,52,60,68,76].map((y) => (
-                  <circle key={y} cx="122" cy={y} r="1.2" fill="hsl(var(--gold))" stroke="none" />
-                ))}
-              </svg>
+              <Drawing
+                file="find-the-margin.png"
+                width={1000}
+                height={1252}
+                alt="Ruler measuring the folded fabric between the stitching and the raw edge inside a seam"
+                className="max-w-[220px]"
+              />
               <ol className="text-xs text-foreground/75 leading-relaxed space-y-1.5 self-start">
                 <li className="flex gap-2"><span className="font-semibold text-gold shrink-0">1.</span> Turn the garment inside out.</li>
                 <li className="flex gap-2"><span className="font-semibold text-gold shrink-0">2.</span> Find the side seam — a line of stitching with folded fabric on each side.</li>
@@ -275,8 +335,8 @@ const SizeGuide = () => {
       <section className="container py-12">
         <div className="max-w-3xl mx-auto">
           <div className="mb-2">
-            <p className="font-mono text-xs tracking-[0.18em] text-gold uppercase mb-1">For sellers</p>
-            <h2 className="font-display text-2xl md:text-3xl font-semibold text-primary">
+            <AudienceLabel>For sellers</AudienceLabel>
+            <h2 className="mt-4 font-display text-2xl md:text-3xl font-semibold text-primary">
               How to measure your garment
             </h2>
           </div>
@@ -284,56 +344,64 @@ const SizeGuide = () => {
             Lay the garment flat on a clean surface. For circumference measurements (bust, waist, hips) measure across the flat garment and <span className="font-semibold">double the result</span>. For lengths and widths, measure in a straight line.
           </p>
 
+          <TapeMeasureCard />
+
+          <p className="text-sm text-foreground/75 leading-relaxed mb-4">
+            Arrows show where to measure. ×2 means measure across the flat garment, then double it. Dashed lines show the margin seam.
+          </p>
+
           <div className="space-y-3">
             {garmentGuides.map((guide) => (
-              <Accordion key={guide.title} title={guide.title}>
+              <Accordion key={guide.title} title={guide.title} defaultOpen={guide.title === "Lehenga"}>
                 {guide.title === "Lehenga" && (
                   <>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Blouse</p>
+                    <MeasureBlock
+                      label="Blouse"
+                      drawing={<Drawing file="measure-lehenga-blouse.png" width={1400} height={1006} alt="Lehenga blouse laid flat with arrows for shoulder, bust, waist, length, sleeve and margin" />}
+                    >
                       <StepList steps={guide.blouse} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Skirt</p>
+                    </MeasureBlock>
+                    <MeasureBlock
+                      label="Skirt"
+                      drawing={<Drawing file="measure-lehenga-skirt.png" width={1400} height={1072} alt="Lehenga skirt laid flat with arrows for waist, length, flare and margin" />}
+                    >
                       <StepList steps={guide.skirt} />
-                    </div>
+                    </MeasureBlock>
                   </>
                 )}
                 {guide.title === "Saree" && (
                   <>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Drape</p>
+                    <MeasureBlock
+                      label="Drape"
+                      drawing={<Drawing file="measure-saree.png" width={1400} height={610} alt="Saree stretched flat with arrows for length and width" />}
+                    >
                       <StepList steps={guide.drape} />
-                    </div>
+                    </MeasureBlock>
                     <p className="text-sm text-foreground/75 italic">{guide.blouseNote}</p>
                   </>
                 )}
                 {guide.title === "Salwar Kameez" && (
                   <>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Kameez</p>
+                    <MeasureBlock
+                      label="Kameez"
+                      drawing={<Drawing file="measure-kameez.png" width={1400} height={1336} alt="Kameez laid flat with arrows for shoulder, bust, waist, hip, length, sleeve and margin" />}
+                    >
                       <StepList steps={guide.kameez} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Salwar</p>
+                    </MeasureBlock>
+                    <MeasureBlock
+                      label="Salwar"
+                      drawing={<Drawing file="measure-salwar.png" width={1400} height={1022} alt="Salwar laid flat with arrows for waist and length" />}
+                    >
                       <StepList steps={guide.salwar} />
-                    </div>
+                    </MeasureBlock>
                   </>
                 )}
                 {guide.title === "Anarkali" && (
-                  <StepList steps={guide.body} />
-                )}
-                {guide.title === "Sherwani" && (
-                  <>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Sherwani</p>
-                      <StepList steps={guide.sherwani} />
-                    </div>
-                    <div>
-                      <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-3">Trousers / Churidar</p>
-                      <StepList steps={guide.trousers} />
-                    </div>
-                  </>
+                  <MeasureBlock
+                    drawing={<Drawing file="measure-anarkali.png" width={1400} height={1418} alt="Anarkali laid flat with arrows for shoulder, bust, waist, full length, flare, sleeve and margin" />}
+                  >
+                    <StepList steps={guide.body} />
+                  </MeasureBlock>
                 )}
               </Accordion>
             ))}
@@ -344,34 +412,19 @@ const SizeGuide = () => {
       {/* How to measure yourself (buyers) */}
       <section className="container py-12">
         <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-6 md:gap-10 items-start">
-          {/* figure SVG */}
-          <div className="rounded-2xl border border-gold/20 bg-card p-6 flex flex-col items-center">
-            <p className="font-mono text-xs tracking-[0.18em] text-gold uppercase mb-4">For buyers</p>
-            <svg
-              viewBox="0 0 160 240"
-              className="w-36 h-56 text-primary"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="80" cy="28" r="14" />
-              <path d="M60 48c-6 4-10 12-12 22l-6 30 14 4-2 22 16 4-4 60h28l-4-60 16-4-2-22 14-4-6-30c-2-10-6-18-12-22" />
-              <line x1="46" y1="84" x2="114" y2="84" stroke="hsl(var(--gold))" strokeDasharray="3 3" strokeWidth="1.5" />
-              <text x="118" y="87" fontSize="7.5" fill="hsl(var(--gold))" stroke="none">Bust</text>
-              <line x1="50" y1="116" x2="110" y2="116" stroke="hsl(var(--gold))" strokeDasharray="3 3" strokeWidth="1.5" />
-              <text x="114" y="119" fontSize="7.5" fill="hsl(var(--gold))" stroke="none">Waist</text>
-              <line x1="46" y1="146" x2="114" y2="146" stroke="hsl(var(--gold))" strokeDasharray="3 3" strokeWidth="1.5" />
-              <text x="118" y="149" fontSize="7.5" fill="hsl(var(--gold))" stroke="none">Hips</text>
-              <line x1="28" y1="28" x2="28" y2="206" stroke="hsl(var(--gold))" strokeDasharray="3 3" strokeWidth="1.5" />
-              <text x="5" y="120" fontSize="7.5" fill="hsl(var(--gold))" stroke="none" transform="rotate(-90 28 120) translate(-28 -120)">Height</text>
-            </svg>
+          <div className="flex justify-center">
+            <Drawing
+              file="measure-yourself.png"
+              width={1400}
+              height={1860}
+              alt="Figure showing where to measure bust, waist, hips and height"
+              className="max-w-[280px]"
+            />
           </div>
 
           <div>
-            <h2 className="font-display text-2xl font-semibold text-primary mb-5">
+            <AudienceLabel>For buyers</AudienceLabel>
+            <h2 className="mt-4 font-display text-2xl font-semibold text-primary mb-5">
               How to measure yourself
             </h2>
             <ul className="space-y-5">
@@ -384,8 +437,12 @@ const SizeGuide = () => {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-xs text-muted-foreground">
-              Save your measurements in <span className="font-medium text-primary">Account → My measurements</span> to see instant fit predictions on every listing.
+            <p className="mt-5 text-sm text-foreground/85 leading-relaxed">
+              No tape measure?{" "}
+              <a href={TAPE_PDF} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline underline-offset-4">
+                Print ours
+              </a>
+              , then use a ribbon or string to measure around you.
             </p>
           </div>
         </div>
@@ -420,7 +477,7 @@ const SizeGuide = () => {
             Height and garment length
           </h2>
           <p className="text-base text-foreground/85 leading-relaxed mb-6">
-            Lehenga skirts, anarkalis, and sherwanis have a fixed hemline that can be shortened but not lengthened. Check the listed waist-to-hem measurement against your height before buying.
+            Lehenga skirts and anarkalis have a fixed hemline that can be shortened but not lengthened. Check the listed waist-to-hem measurement against your height before buying.
           </p>
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
             <table className="w-full text-sm">
